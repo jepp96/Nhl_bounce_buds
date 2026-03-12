@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NHL Bounce Buds — Young Guns vs Veterans</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060f20;
+  --panel:#0d1f3c;
+  --panel2:#122546;
+  --white:#ffffff;
+  --black:#000000;
+  --green:#22c55e;
+  --purple:#a855f7;
+  --red:#ef4444;
+}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);min-height:100vh;color:var(--white);position:relative;overflow-x:hidden}
+
+/* ── TULIP BACKGROUND ── */
+#tulip-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.22}
+
+/* ── APP ── */
+#app{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:14px}
+
+/* ── HEADER ── */
+.hdr{background:var(--panel);border:2px solid var(--white);border-radius:16px;padding:22px 28px;text-align:center;margin-bottom:14px;box-shadow:0 0 40px rgba(255,105,180,.25)}
+.hdr h1{font-size:clamp(1.4rem,4vw,2.6rem);font-weight:900;color:var(--black);
+  text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,0 0 12px rgba(255,105,180,.6);
+  letter-spacing:3px;text-transform:uppercase}
+.hdr p{color:var(--black);text-shadow:-1px -1px 0 #fff,1px 1px 0 #fff;margin-top:6px;font-size:.88rem;font-weight:600}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:8px;margin-bottom:14px;background:var(--panel);border:2px solid var(--white);border-radius:12px;padding:8px}
+.tab-btn{flex:1;padding:11px 8px;border:2px solid var(--white);border-radius:8px;background:var(--bg);color:var(--black);
+  text-shadow:-1px -1px 0 #fff,1px 1px 0 #fff;font-weight:800;font-size:.82rem;cursor:pointer;transition:all .2s;letter-spacing:.5px}
+.tab-btn.active{background:#1a5fa8;color:var(--black);box-shadow:0 0 18px rgba(255,255,255,.35)}
+.tab-btn:hover:not(.active){background:var(--panel2)}
+
+/* ── TAB CONTENT ── */
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+/* ── CARD ── */
+.card{background:var(--panel);border:2px solid var(--white);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2,.card h3{color:var(--black);text-shadow:-1px -1px 0 #fff,1px 1px 0 #fff;margin-bottom:10px}
+
+/* ── STAT BOXES ── */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat-box{background:var(--panel);border:2px solid var(--white);border-radius:12px;padding:18px;text-align:center}
+.stat-num{font-size:2.2rem;font-weight:900;color:var(--black);
+  text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff}
+.stat-lbl{font-size:.72rem;color:#9fb3d0;margin-top:4px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+
+/* ── LEGEND ── */
+.legend{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.legend-item{display:flex;align-items:center;gap:6px}
+.leg-dot{width:13px;height:13px;border-radius:50%}
+.leg-txt{font-size:.82rem;color:var(--white);font-weight:600}
+
+/* ── CHART GRID ── */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.team-card{background:var(--panel);border:2px solid var(--white);border-radius:12px;padding:14px;
+  cursor:pointer;transition:transform .2s,box-shadow .2s}
+.team-card:hover{transform:translateY(-4px);box-shadow:0 8px 28px rgba(255,255,255,.18)}
+.team-hdr{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.team-logo{width:46px;height:46px;border-radius:50%;border:2.5px solid var(--white);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.66rem;
+  color:var(--white);text-shadow:1px 1px 2px #000;flex-shrink:0;letter-spacing:0}
+.team-title{font-weight:800;font-size:.95rem;color:var(--black);
+  text-shadow:-1px -1px 0 #fff,1px 1px 0 #fff;line-height:1.2}
+.team-div{font-size:.7rem;color:#9fb3d0;margin-top:2px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.bar-lbl{font-size:.72rem;font-weight:700;color:var(--black);text-shadow:-1px -1px 0 #fff,1px 1px 0 #fff;width:72px;flex-shrink:0}
+.bar-track{flex:1;height:18px;background:rgba(255,255,255,.1);border-radius:9px;border:1px solid rgba(255,255,255,.25);overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:9px;transition:width 1.2s cubic-bezier(.34,1.56,.64,1)}
+.bar-cnt{font-size:.72rem;font-weight:800;color:var(--white);text-shadow:1px 1px 2px #000;width:22px;text-align:right;flex-shrink:0}
+
+/* ── TEAMS TAB ── */
+.search-bar{width:100%;padding:10px 16px;border:2px solid var(--white);border-radius:8px;
+  background:var(--bg);color:var(--white);font-size:.95rem;margin-bottom:12px;outline:none}
+.search-bar:focus{border-color:#60a5fa;box-shadow:0 0 12px rgba(96,165,250,.3)}
+.search-bar::placeholder{color:#4b6280}
+.conf-section{margin-bottom:20px}
+.conf-lbl{font-size:.72rem;font-weight:800;color:#60a5fa;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.team-detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.detail-card{background:var(--panel);border:2px solid var(--white);border-radius:12px;padding:14px;
+  transition:box-shadow .2s}
+.detail-card:hover{box-shadow:0 4px 20px rgba(255,255,255,.15)}
+.detail-hdr{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.15)}
+.detail-title{font-size:1rem;font-weight:800;color:var(--black);text-shadow:-1px -1px 0 #fff,1px 1px 0 #fff}
+.section-lbl{font-size:.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;margin-top:10px}
+.player-row{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;
+  border-radius:6px;margin-bottom:3px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.player-name{font-weight:700;font-size:.8rem;color:var(--white)}
+.player-pos{font-size:.68rem;color:#9fb3d0;margin-left:5px}
+.player-stats{font-size:.72rem;color:#d1d5db;text-align:right}
+.player-age{font-size:.68rem;padding:1px 6px;border-radius:8px;font-weight:700;margin-left:4px}
+.badge-young{background:#166534;color:#86efac}
+.badge-vet{background:#581c87;color:#d8b4fe}
+.no-players{font-size:.78rem;color:#4b6280;font-style:italic;padding:4px 8px}
+
+/* ── SANDBOX TAB ── */
+.sandbox-ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.btn{padding:9px 18px;border:2px solid var(--white);border-radius:8px;background:var(--bg);
+  color:var(--white);font-weight:700;cursor:pointer;transition:all .2s;font-size:.8rem;letter-spacing:.3px}
+.btn:hover{background:var(--panel2);transform:translateY(-1px)}
+.btn.red{border-color:#f87171;color:#f87171}.btn.red:hover{background:rgba(248,113,113,.15)}
+.btn.green{border-color:#4ade80;color:#4ade80}.btn.green:hover{background:rgba(74,222,128,.15)}
+.btn.gold{border-color:#fbbf24;color:#fbbf24}.btn.gold:hover{background:rgba(251,191,36,.15)}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;max-height:110px;overflow-y:auto;padding:4px}
+.pill{padding:5px 11px;border-radius:20px;border:2px solid;font-size:.7rem;font-weight:700;cursor:pointer;
+  transition:all .2s;color:var(--white);white-space:nowrap;user-select:none}
+.pill:hover{transform:scale(1.08);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#sandbox-canvas{width:100%;border:2px solid var(--white);border-radius:12px;cursor:crosshair;display:block;touch-action:none}
+.sand-hint{font-size:.75rem;color:#4b6280;margin-bottom:8px}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:16px;color:#2d4a6b;font-size:.72rem;margin-top:8px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .tabs{flex-direction:column}
+  .stat-num{font-size:1.6rem}
+  .hdr h1{letter-spacing:1px}
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#1a3f73;border-radius:3px}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.team-card,.detail-card{animation:fadeUp .4s ease forwards}
+</style>
+</head>
+<body>
+
+<!-- Pink Tulip Background -->
+<div id="tulip-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="tp" x="0" y="0" width="130" height="200" patternUnits="userSpaceOnUse">
+  <!-- Stem -->
+  <path d="M65 200 Q63 160 65 120" stroke="#2d6a2d" stroke-width="3.5" fill="none"/>
+  <!-- Leaves -->
+  <path d="M65 165 Q38 148 42 125 Q60 148 65 158" fill="#3a7a3a"/>
+  <path d="M65 155 Q92 138 88 115 Q70 138 65 148" fill="#3a7a3a"/>
+  <!-- Back petals -->
+  <ellipse cx="65" cy="103" rx="13" ry="26" fill="#e91e8c" transform="rotate(-20,65,103)" opacity=".85"/>
+  <ellipse cx="65" cy="103" rx="13" ry="26" fill="#e91e8c" transform="rotate(20,65,103)" opacity=".85"/>
+  <!-- Main petals -->
+  <ellipse cx="51" cy="96" rx="12" ry="24" fill="#ff69b4" transform="rotate(-35,51,96)"/>
+  <ellipse cx="79" cy="96" rx="12" ry="24" fill="#ff69b4" transform="rotate(35,79,96)"/>
+  <ellipse cx="65" cy="90" rx="11" ry="27" fill="#ff85c8"/>
+  <!-- Center stamen -->
+  <ellipse cx="65" cy="80" rx="7" ry="9" fill="#ffd700"/>
+  <circle cx="61" cy="77" r="2.5" fill="#ff8c00"/>
+  <circle cx="69" cy="77" r="2.5" fill="#ff8c00"/>
+  <circle cx="65" cy="74" r="2.5" fill="#ff8c00"/>
+</pattern>
+</defs>
+<rect width="100%" height="100%" fill="url(#tp)"/>
+</svg>
+</div>
+
+<div id="app">
+
+<!-- Header -->
+<div class="hdr">
+  <h1>🏒 NHL Bounce Buds 🏒</h1>
+  <p>Young Guns (Under 23) vs Grizzled Veterans (Age 30+) &mdash; 2024–25 NHL Season</p>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('dashboard',this)">📊 Dashboard</button>
+  <button class="tab-btn" onclick="switchTab('teams',this)">🏟️ Teams</button>
+  <button class="tab-btn" onclick="switchTab('sandbox',this)">💥 Sandbox</button>
+</div>
+
+<!-- ═══ DASHBOARD TAB ═══ -->
+<div id="tab-dashboard" class="tab-pane active">
+  <div class="stat-row" id="stat-row"></div>
+  <div class="card">
+    <div class="legend">
+      <div class="legend-item"><div class="leg-dot" style="background:#22c55e"></div><span class="leg-txt">Young Guns (Under 23)</span></div>
+      <div class="legend-item"><div class="leg-dot" style="background:#a855f7"></div><span class="leg-txt">Veterans (30+)</span></div>
+    </div>
+    <p style="color:#4b6280;font-size:.78rem">Click any team card to jump to the Teams tab. Data is curated for the 2024-25 NHL season. Stats are approximate.</p>
+  </div>
+  <div class="chart-grid" id="chart-grid"></div>
+</div>
+
+<!-- ═══ TEAMS TAB ═══ -->
+<div id="tab-teams" class="tab-pane">
+  <input type="text" class="search-bar" id="search" placeholder="🔍 Search teams or players…" oninput="renderTeams()">
+  <div id="teams-container"></div>
+</div>
+
+<!-- ═══ SANDBOX TAB ═══ -->
+<div id="tab-sandbox" class="tab-pane">
+  <div class="card">
+    <h2 style="margin-bottom:8px">💥 Player Head Bounce Sandbox</h2>
+    <p class="sand-hint">Drag player pills onto the canvas or use the buttons. Heads bounce around and SPLATTER blood when they collide!</p>
+    <div class="sandbox-ctrl">
+      <button class="btn green" onclick="addRandom()">➕ Add Random</button>
+      <button class="btn" onclick="fillIce()">🏒 Fill Ice</button>
+      <button class="btn gold" onclick="addChaos()">💥 CHAOS MODE</button>
+      <button class="btn" onclick="toggleGrav()">🌍 Toggle Gravity</button>
+      <button class="btn red" onclick="clearSand()">🗑️ Clear</button>
+    </div>
+    <p class="sand-hint">👇 Drag a player pill onto the canvas:</p>
+    <div class="pill-row" id="sand-pills"></div>
+    <canvas id="sandbox-canvas" height="520"></canvas>
+  </div>
+</div>
+
+<div class="footer">NHL Bounce Buds · Data is approximate for 2024–25 season · Built with ❤️ and pink tulips</div>
+</div><!-- #app -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  NHL DATA  —  2024-25 Season (Approximate)
+// ═══════════════════════════════════════════════════════
+const TEAMS = [
+// ── EASTERN / ATLANTIC ──
+{id:'BOS',name:'Boston Bruins',city:'Boston',conf:'East',div:'Atlantic',p:'#FFB81C',s:'#000000',
+ young:[
+  {n:'Matthew Poitras',pos:'C',age:20,g:14,a:21,pts:35},
+  {n:'Mason Lohrei',pos:'D',age:23,g:6,a:18,pts:24},
+ ],
+ vets:[
+  {n:'Brad Marchand',pos:'LW',age:37,g:28,a:34,pts:62},
+  {n:'Charlie Coyle',pos:'C',age:32,g:14,a:16,pts:30},
+  {n:'Hampus Lindholm',pos:'D',age:30,g:5,a:26,pts:31},
+ ]},
+
+{id:'BUF',name:'Buffalo Sabres',city:'Buffalo',conf:'East',div:'Atlantic',p:'#003087',s:'#FCB514',
+ young:[
+  {n:'JJ Peterka',pos:'RW',age:22,g:28,a:30,pts:58},
+  {n:'Jiri Kulich',pos:'C',age:21,g:7,a:12,pts:19},
+  {n:'Zach Benson',pos:'LW',age:20,g:13,a:19,pts:32},
+ ],
+ vets:[
+  {n:'Jeff Skinner',pos:'LW',age:32,g:7,a:12,pts:19},
+  {n:'Jason Zucker',pos:'LW',age:32,g:8,a:10,pts:18},
+ ]},
+
+{id:'DET',name:'Detroit Red Wings',city:'Detroit',conf:'East',div:'Atlantic',p:'#CE1126',s:'#FFFFFF',
+ young:[
+  {n:'Cayden Lindstrom',pos:'C',age:19,g:9,a:13,pts:22},
+  {n:'Lucas Raymond',pos:'RW',age:22,g:19,a:35,pts:54},
+  {n:'Moritz Seider',pos:'D',age:23,g:6,a:28,pts:34},
+ ],
+ vets:[
+  {n:'Andrew Copp',pos:'C',age:30,g:13,a:20,pts:33},
+  {n:'Vladimir Tarasenko',pos:'RW',age:32,g:15,a:18,pts:33},
+ ]},
+
+{id:'FLA',name:'Florida Panthers',city:'Sunrise',conf:'East',div:'Atlantic',p:'#041E42',s:'#C8102E',
+ young:[
+  {n:'Anton Lundell',pos:'C',age:23,g:21,a:28,pts:49},
+  {n:'Mackie Samoskevich',pos:'RW',age:22,g:14,a:19,pts:33},
+ ],
+ vets:[
+  {n:'Eric Staal',pos:'C',age:40,g:0,a:0,pts:0},
+  {n:'Marc-Andre Fleury',pos:'G',age:39,g:0,a:1,pts:1},
+  {n:'Oliver Ekman-Larsson',pos:'D',age:33,g:5,a:14,pts:19},
+ ]},
+
+{id:'MTL',name:'Montréal Canadiens',city:'Montréal',conf:'East',div:'Atlantic',p:'#AF1E2D',s:'#192168',
+ young:[
+  {n:'Juraj Slafkovsky',pos:'LW',age:20,g:28,a:26,pts:54},
+  {n:'Lane Hutson',pos:'D',age:21,g:8,a:44,pts:52},
+  {n:'Cole Caufield',pos:'RW',age:23,g:27,a:32,pts:59},
+  {n:'Kirby Dach',pos:'C',age:23,g:12,a:20,pts:32},
+ ],
+ vets:[
+  {n:'Joel Armia',pos:'RW',age:31,g:11,a:14,pts:25},
+  {n:'David Savard',pos:'D',age:33,g:3,a:12,pts:15},
+ ]},
+
+{id:'OTT',name:'Ottawa Senators',city:'Ottawa',conf:'East',div:'Atlantic',p:'#C8102E',s:'#C69214',
+ young:[
+  {n:'Tim Stützle',pos:'C',age:22,g:27,a:47,pts:74},
+  {n:'Shane Pinto',pos:'C',age:23,g:19,a:22,pts:41},
+ ],
+ vets:[
+  {n:'Claude Giroux',pos:'C',age:36,g:22,a:47,pts:69},
+  {n:'Zack MacEwen',pos:'RW',age:30,g:4,a:5,pts:9},
+ ]},
+
+{id:'TBL',name:'Tampa Bay Lightning',city:'Tampa',conf:'East',div:'Atlantic',p:'#002868',s:'#FFFFFF',
+ young:[
+  {n:'Gage Goncalves',pos:'C',age:23,g:14,a:22,pts:36},
+ ],
+ vets:[
+  {n:'Nikita Kucherov',pos:'RW',age:31,g:31,a:54,pts:85},
+  {n:'Victor Hedman',pos:'D',age:34,g:9,a:39,pts:48},
+  {n:'Ryan McDonagh',pos:'D',age:34,g:3,a:12,pts:15},
+ ]},
+
+{id:'TOR',name:'Toronto Maple Leafs',city:'Toronto',conf:'East',div:'Atlantic',p:'#003E7E',s:'#FFFFFF',
+ young:[
+  {n:'Matthew Knies',pos:'LW',age:22,g:21,a:29,pts:50},
+ ],
+ vets:[
+  {n:'John Tavares',pos:'C',age:34,g:22,a:35,pts:57},
+  {n:'Tyler Bertuzzi',pos:'LW',age:30,g:16,a:23,pts:39},
+ ]},
+
+// ── EASTERN / METROPOLITAN ──
+{id:'CAR',name:'Carolina Hurricanes',city:'Raleigh',conf:'East',div:'Metropolitan',p:'#CC0000',s:'#000000',
+ young:[
+  {n:'Seth Jarvis',pos:'C',age:22,g:27,a:40,pts:67},
+  {n:'Martin Necas',pos:'C',age:24,g:28,a:34,pts:62},
+ ],
+ vets:[
+  {n:'Brent Burns',pos:'D',age:39,g:8,a:35,pts:43},
+  {n:'Jordan Staal',pos:'C',age:35,g:11,a:17,pts:28},
+ ]},
+
+{id:'CBJ',name:'Columbus Blue Jackets',city:'Columbus',conf:'East',div:'Metropolitan',p:'#002654',s:'#CE1126',
+ young:[
+  {n:'Adam Fantilli',pos:'C',age:20,g:16,a:25,pts:41},
+  {n:'Kent Johnson',pos:'C',age:22,g:14,a:22,pts:36},
+  {n:'Kirill Marchenko',pos:'RW',age:23,g:18,a:20,pts:38},
+ ],
+ vets:[
+  {n:'Sean Kuraly',pos:'C',age:31,g:8,a:12,pts:20},
+  {n:'Brendan Gaunce',pos:'C',age:30,g:3,a:4,pts:7},
+ ]},
+
+{id:'NJD',name:'New Jersey Devils',city:'Newark',conf:'East',div:'Metropolitan',p:'#CE1126',s:'#000000',
+ young:[
+  {n:'Luke Hughes',pos:'D',age:21,g:12,a:40,pts:52},
+  {n:'Dawson Mercer',pos:'C',age:22,g:22,a:27,pts:49},
+ ],
+ vets:[
+  {n:'Tyler Tatar',pos:'LW',age:34,g:12,a:19,pts:31},
+  {n:'Nathan Bastian',pos:'RW',age:30,g:9,a:11,pts:20},
+ ]},
+
+{id:'NYI',name:'New York Islanders',city:'Elmont',conf:'East',div:'Metropolitan',p:'#00539B',s:'#F47D30',
+ young:[
+  {n:'Simon Holmstrom',pos:'RW',age:23,g:17,a:19,pts:36},
+ ],
+ vets:[
+  {n:'Kyle Okposo',pos:'RW',age:36,g:7,a:11,pts:18},
+  {n:'Jean-Gabriel Pageau',pos:'C',age:32,g:14,a:17,pts:31},
+  {n:'Brock Nelson',pos:'C',age:32,g:22,a:24,pts:46},
+ ]},
+
+{id:'NYR',name:'New York Rangers',city:'New York',conf:'East',div:'Metropolitan',p:'#0038A8',s:'#CE1126',
+ young:[
+  {n:'Alexis Lafrenière',pos:'LW',age:23,g:28,a:27,pts:55},
+  {n:'Kaapo Kakko',pos:'RW',age:23,g:14,a:20,pts:34},
+ ],
+ vets:[
+  {n:'Vincent Trocheck',pos:'C',age:31,g:22,a:38,pts:60},
+  {n:'Chris Kreider',pos:'LW',age:33,g:24,a:24,pts:48},
+  {n:'Jacob Trouba',pos:'D',age:30,g:6,a:16,pts:22},
+ ]},
+
+{id:'PHI',name:'Philadelphia Flyers',city:'Philadelphia',conf:'East',div:'Metropolitan',p:'#F74902',s:'#000000',
+ young:[
+  {n:'Matvei Michkov',pos:'RW',age:20,g:19,a:28,pts:47},
+  {n:'Owen Tippett',pos:'RW',age:23,g:22,a:20,pts:42},
+ ],
+ vets:[
+  {n:'Sean Couturier',pos:'C',age:31,g:17,a:30,pts:47},
+  {n:'Ryan Poehling',pos:'C',age:26,g:10,a:14,pts:24},
+ ]},
+
+{id:'PIT',name:'Pittsburgh Penguins',city:'Pittsburgh',conf:'East',div:'Metropolitan',p:'#FCB514',s:'#000000',
+ young:[
+  {n:'Rutger McGroarty',pos:'LW',age:21,g:8,a:10,pts:18},
+  {n:'Noel Acciari',pos:'C',age:21,g:5,a:7,pts:12},
+ ],
+ vets:[
+  {n:'Sidney Crosby',pos:'C',age:37,g:30,a:52,pts:82},
+  {n:'Evgeni Malkin',pos:'C',age:38,g:22,a:37,pts:59},
+  {n:'Erik Karlsson',pos:'D',age:34,g:13,a:29,pts:42},
+ ]},
+
+{id:'WSH',name:'Washington Capitals',city:'Washington',conf:'East',div:'Metropolitan',p:'#041E42',s:'#C8102E',
+ young:[
+  {n:'Andrew Cristall',pos:'LW',age:19,g:10,a:17,pts:27},
+  {n:'Connor McMichael',pos:'C',age:23,g:19,a:22,pts:41},
+ ],
+ vets:[
+  {n:'Alex Ovechkin',pos:'LW',age:39,g:36,a:26,pts:62},
+  {n:'John Carlson',pos:'D',age:34,g:6,a:30,pts:36},
+  {n:'Tom Wilson',pos:'RW',age:30,g:20,a:24,pts:44},
+ ]},
+
+// ── WESTERN / CENTRAL ──
+{id:'CHI',name:'Chicago Blackhawks',city:'Chicago',conf:'West',div:'Central',p:'#CF0A2C',s:'#FF6720',
+ young:[
+  {n:'Connor Bedard',pos:'C',age:19,g:23,a:38,pts:61},
+  {n:'Frank Nazar',pos:'C',age:21,g:7,a:11,pts:18},
+  {n:'Colton Dach',pos:'C',age:22,g:10,a:14,pts:24},
+ ],
+ vets:[
+  {n:'Nick Foligno',pos:'LW',age:37,g:8,a:14,pts:22},
+  {n:'Craig Smith',pos:'RW',age:34,g:9,a:10,pts:19},
+ ]},
+
+{id:'COL',name:'Colorado Avalanche',city:'Denver',conf:'West',div:'Central',p:'#6F263D',s:'#236192',
+ young:[
+  {n:'Cale Makar',pos:'D',age:25,g:21,a:49,pts:70},
+ ],
+ vets:[
+  {n:'Nathan MacKinnon',pos:'C',age:29,g:35,a:60,pts:95},
+  {n:'Mikko Rantanen',pos:'RW',age:28,g:32,a:48,pts:80},
+  {n:'Artturi Lehkonen',pos:'LW',age:29,g:22,a:28,pts:50},
+ ]},
+
+{id:'DAL',name:'Dallas Stars',city:'Dallas',conf:'West',div:'Central',p:'#006847',s:'#8F8F8C',
+ young:[
+  {n:'Wyatt Johnston',pos:'C',age:22,g:27,a:30,pts:57},
+  {n:'Mavrik Bourque',pos:'C',age:22,g:16,a:24,pts:40},
+ ],
+ vets:[
+  {n:'Jamie Benn',pos:'LW',age:35,g:16,a:24,pts:40},
+  {n:'Tyler Seguin',pos:'C',age:32,g:19,a:35,pts:54},
+ ]},
+
+{id:'MIN',name:'Minnesota Wild',city:'St. Paul',conf:'West',div:'Central',p:'#154734',s:'#A6192E',
+ young:[
+  {n:'Marco Rossi',pos:'C',age:22,g:18,a:25,pts:43},
+  {n:'Matt Boldy',pos:'LW',age:23,g:25,a:30,pts:55},
+ ],
+ vets:[
+  {n:'Marcus Foligno',pos:'LW',age:33,g:10,a:12,pts:22},
+  {n:'Mats Zuccarello',pos:'RW',age:36,g:13,a:30,pts:43},
+ ]},
+
+{id:'NSH',name:'Nashville Predators',city:'Nashville',conf:'West',div:'Central',p:'#FFB81C',s:'#041E42',
+ young:[
+  {n:'Juuso Parssinen',pos:'C',age:23,g:14,a:18,pts:32},
+  {n:'Philip Tomasino',pos:'C',age:23,g:17,a:21,pts:38},
+ ],
+ vets:[
+  {n:'Steven Stamkos',pos:'C',age:34,g:22,a:30,pts:52},
+  {n:"Ryan O'Reilly",pos:'C',age:33,g:17,a:30,pts:47},
+  {n:'Jonathan Marchessault',pos:'RW',age:33,g:18,a:24,pts:42},
+ ]},
+
+{id:'STL',name:'St. Louis Blues',city:'St. Louis',conf:'West',div:'Central',p:'#002F87',s:'#FCB514',
+ young:[
+  {n:'Jake Neighbours',pos:'LW',age:22,g:19,a:21,pts:40},
+  {n:'Dylan Holloway',pos:'LW',age:22,g:17,a:24,pts:41},
+ ],
+ vets:[
+  {n:'Brayden Schenn',pos:'C',age:33,g:15,a:24,pts:39},
+  {n:'David Perron',pos:'RW',age:36,g:12,a:18,pts:30},
+ ]},
+
+{id:'UTA',name:'Utah Hockey Club',city:'Salt Lake City',conf:'West',div:'Central',p:'#69B3E7',s:'#000000',
+ young:[
+  {n:'Dylan Guenther',pos:'RW',age:21,g:27,a:25,pts:52},
+  {n:'Logan Cooley',pos:'C',age:21,g:19,a:28,pts:47},
+  {n:'Tij Iginla',pos:'LW',age:19,g:6,a:10,pts:16},
+ ],
+ vets:[
+  {n:'Craig Smith',pos:'RW',age:34,g:10,a:13,pts:23},
+  {n:'Michael Kesselring',pos:'D',age:25,g:8,a:16,pts:24},
+ ]},
+
+{id:'WPG',name:'Winnipeg Jets',city:'Winnipeg',conf:'West',div:'Central',p:'#041E42',s:'#004C97',
+ young:[
+  {n:'Cole Perfetti',pos:'C',age:22,g:14,a:24,pts:38},
+  {n:'Brad Lambert',pos:'C',age:21,g:10,a:15,pts:25},
+ ],
+ vets:[
+  {n:'Mark Scheifele',pos:'C',age:31,g:27,a:38,pts:65},
+  {n:'Adam Lowry',pos:'C',age:31,g:11,a:18,pts:29},
+ ]},
+
+// ── WESTERN / PACIFIC ──
+{id:'ANA',name:'Anaheim Ducks',city:'Anaheim',conf:'West',div:'Pacific',p:'#FC4C02',s:'#B9975B',
+ young:[
+  {n:'Beckett Sennecke',pos:'RW',age:19,g:8,a:14,pts:22},
+  {n:'Cutter Gauthier',pos:'C',age:21,g:21,a:23,pts:44},
+ ],
+ vets:[
+  {n:'Ryan Strome',pos:'C',age:32,g:16,a:23,pts:39},
+  {n:'Adam Henrique',pos:'C',age:34,g:12,a:15,pts:27},
+ ]},
+
+{id:'CGY',name:'Calgary Flames',city:'Calgary',conf:'West',div:'Pacific',p:'#C8102E',s:'#F1BE48',
+ young:[
+  {n:'Matt Coronato',pos:'RW',age:21,g:14,a:20,pts:34},
+  {n:'Connor Zary',pos:'C',age:23,g:17,a:22,pts:39},
+ ],
+ vets:[
+  {n:'Jonathan Huberdeau',pos:'LW',age:31,g:20,a:37,pts:57},
+  {n:'Nazem Kadri',pos:'C',age:34,g:22,a:33,pts:55},
+  {n:'Mikael Backlund',pos:'C',age:35,g:12,a:26,pts:38},
+ ]},
+
+{id:'EDM',name:'Edmonton Oilers',city:'Edmonton',conf:'West',div:'Pacific',p:'#041E42',s:'#FF4C00',
+ young:[
+  {n:'Ryan Nugent-Hopkins',pos:'LW',age:22,g:14,a:22,pts:36},
+ ],
+ vets:[
+  {n:'Evander Kane',pos:'LW',age:33,g:18,a:20,pts:38},
+  {n:'Corey Perry',pos:'RW',age:39,g:6,a:9,pts:15},
+  {n:'Darnell Nurse',pos:'D',age:30,g:6,a:21,pts:27},
+ ]},
+
+{id:'LAK',name:'Los Angeles Kings',city:'Los Angeles',conf:'West',div:'Pacific',p:'#111111',s:'#A2AAAD',
+ young:[
+  {n:'Quinton Byfield',pos:'C',age:22,g:27,a:40,pts:67},
+  {n:'Alex Turcotte',pos:'C',age:23,g:10,a:15,pts:25},
+ ],
+ vets:[
+  {n:'Anze Kopitar',pos:'C',age:37,g:18,a:38,pts:56},
+  {n:'Phillip Danault',pos:'C',age:31,g:14,a:22,pts:36},
+ ]},
+
+{id:'SJS',name:'San Jose Sharks',city:'San Jose',conf:'West',div:'Pacific',p:'#006D75',s:'#EA7200',
+ young:[
+  {n:'Macklin Celebrini',pos:'C',age:18,g:12,a:18,pts:30},
+  {n:'Will Smith',pos:'C',age:20,g:9,a:15,pts:24},
+  {n:'William Eklund',pos:'LW',age:22,g:16,a:24,pts:40},
+ ],
+ vets:[
+  {n:'Mikael Granlund',pos:'C',age:32,g:18,a:29,pts:47},
+ ]},
+
+{id:'SEA',name:'Seattle Kraken',city:'Seattle',conf:'West',div:'Pacific',p:'#001628',s:'#99D9D9',
+ young:[
+  {n:'Shane Wright',pos:'C',age:21,g:17,a:22,pts:39},
+  {n:'Matty Beniers',pos:'C',age:22,g:19,a:26,pts:45},
+ ],
+ vets:[
+  {n:'Oliver Ekman-Larsson',pos:'D',age:33,g:5,a:18,pts:23},
+  {n:'Brandon Tanev',pos:'LW',age:32,g:8,a:11,pts:19},
+ ]},
+
+{id:'VAN',name:'Vancouver Canucks',city:'Vancouver',conf:'West',div:'Pacific',p:'#00205B',s:'#00843D',
+ young:[
+  {n:'Jonathan Lekkerimäki',pos:'RW',age:21,g:11,a:14,pts:25},
+  {n:'Nils Höglander',pos:'LW',age:23,g:13,a:18,pts:31},
+ ],
+ vets:[
+  {n:'Derek Forbort',pos:'D',age:32,g:2,a:9,pts:11},
+  {n:'Nikita Zadorov',pos:'D',age:30,g:4,a:11,pts:15},
+ ]},
+
+{id:'VGK',name:'Vegas Golden Knights',city:'Las Vegas',conf:'West',div:'Pacific',p:'#B4975A',s:'#333F42',
+ young:[
+  {n:'Pavel Dorofeyev',pos:'LW',age:23,g:18,a:22,pts:40},
+ ],
+ vets:[
+  {n:'Tomas Hertl',pos:'C',age:30,g:22,a:31,pts:53},
+  {n:'Alex Pietrangelo',pos:'D',age:34,g:8,a:30,pts:38},
+  {n:'Mark Stone',pos:'RW',age:32,g:16,a:25,pts:41},
+ ]},
+];
+
+// ═══════════════════════════════════════════════════════
+//  HELPER UTILS
+// ═══════════════════════════════════════════════════════
+function hex2rgb(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return{r,g,b};
+}
+function luminance(hex){const c=hex2rgb(hex);return .299*c.r+.587*c.g+.114*c.b;}
+function contrastText(hex){return luminance(hex)>140?'#000':'#fff';}
+function allPlayers(){return TEAMS.flatMap(t=>[...t.young.map(p=>({...p,team:t})),...t.vets.map(p=>({...p,team:t}))]);}
+
+// ═══════════════════════════════════════════════════════
+//  TAB SWITCHING
+// ═══════════════════════════════════════════════════════
+let sandboxInited=false;
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-pane').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='sandbox'&&!sandboxInited){initSandbox();sandboxInited=true;}
+}
+
+// ═══════════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════════
+function renderDashboard(){
+  const totalYoung=TEAMS.reduce((s,t)=>s+t.young.length,0);
+  const totalVets=TEAMS.reduce((s,t)=>s+t.vets.length,0);
+  const topYoung=allPlayers().filter(p=>p.age<23).sort((a,b)=>b.pts-a.pts)[0];
+  const topVet=allPlayers().filter(p=>p.age>=30).sort((a,b)=>b.pts-a.pts)[0];
+  const maxYoungAge=Math.min(...allPlayers().filter(p=>p.age<23).map(p=>p.age));
+  document.getElementById('stat-row').innerHTML=`
+    <div class="stat-box"><div class="stat-num">${totalYoung}</div><div class="stat-lbl">Young Guns (U-23)</div></div>
+    <div class="stat-box"><div class="stat-num">${totalVets}</div><div class="stat-lbl">Veterans (30+)</div></div>
+    <div class="stat-box"><div class="stat-num">${TEAMS.length}</div><div class="stat-lbl">NHL Teams</div></div>
+    <div class="stat-box"><div class="stat-num">${maxYoungAge}</div><div class="stat-lbl">Youngest Age</div></div>
+    <div class="stat-box" style="grid-column:span 2">
+      <div style="font-size:.75rem;color:#60a5fa;font-weight:700;margin-bottom:4px">⭐ Top Young Gun</div>
+      <div style="font-size:1.1rem;font-weight:800;color:#fff">${topYoung.n}</div>
+      <div style="font-size:.75rem;color:#9fb3d0">${topYoung.pts} pts · Age ${topYoung.age} · ${topYoung.team.name}</div>
+    </div>
+    <div class="stat-box" style="grid-column:span 2">
+      <div style="font-size:.75rem;color:#c084fc;font-weight:700;margin-bottom:4px">👴 Top Veteran</div>
+      <div style="font-size:1.1rem;font-weight:800;color:#fff">${topVet.n}</div>
+      <div style="font-size:.75rem;color:#9fb3d0">${topVet.pts} pts · Age ${topVet.age} · ${topVet.team.name}</div>
+    </div>`;
+
+  const maxY=Math.max(...TEAMS.map(t=>t.young.length),1);
+  const maxV=Math.max(...TEAMS.map(t=>t.vets.length),1);
+  const grid=document.getElementById('chart-grid');
+  grid.innerHTML=TEAMS.map(t=>{
+    const yPct=Math.round(t.young.length/maxY*100);
+    const vPct=Math.round(t.vets.length/maxV*100);
+    const topY=t.young.sort((a,b)=>b.pts-a.pts)[0];
+    const topV=t.vets.sort((a,b)=>b.pts-a.pts)[0];
+    return`<div class="team-card" onclick="goTeam('${t.id}')">
+      <div class="team-hdr">
+        <div class="team-logo" style="background:${t.p}">${t.id}</div>
+        <div>
+          <div class="team-title">${t.name}</div>
+          <div class="team-div">${t.conf} · ${t.div}</div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">Young Guns</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${yPct}%;background:#22c55e"></div></div>
+        <div class="bar-cnt">${t.young.length}</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">Veterans</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${vPct}%;background:#a855f7"></div></div>
+        <div class="bar-cnt">${t.vets.length}</div>
+      </div>
+      ${topY?`<div style="margin-top:8px;font-size:.7rem;color:#86efac">⚡ ${topY.n} · ${topY.pts}pts</div>`:''}
+      ${topV?`<div style="font-size:.7rem;color:#d8b4fe">🏅 ${topV.n} · ${topV.pts}pts</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function goTeam(id){
+  document.querySelectorAll('.tab-btn')[1].click();
+  setTimeout(()=>{
+    const el=document.getElementById('detail-'+id);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+  },100);
+}
+
+// ═══════════════════════════════════════════════════════
+//  TEAMS TAB
+// ═══════════════════════════════════════════════════════
+function renderTeams(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const confs=['East','West'];
+  const divs={East:['Atlantic','Metropolitan'],West:['Central','Pacific']};
+  let html='';
+  for(const conf of confs){
+    html+=`<div class="conf-section"><div class="conf-lbl">${conf}ern Conference</div>`;
+    for(const div of divs[conf]){
+      const teams=TEAMS.filter(t=>t.conf===conf&&t.div===div&&matchesQ(t,q));
+      if(!teams.length)continue;
+      html+=`<div style="font-size:.72rem;color:#4b6280;margin-bottom:6px;margin-top:6px;letter-spacing:1px">${div} Division</div>`;
+      html+=`<div class="team-detail-grid">`;
+      for(const t of teams){
+        const yFiltered=t.young.filter(p=>q===''||p.n.toLowerCase().includes(q));
+        const vFiltered=t.vets.filter(p=>q===''||p.n.toLowerCase().includes(q));
+        const showAll=q==='';
+        const yShow=showAll?t.young:yFiltered;
+        const vShow=showAll?t.vets:vFiltered;
+        html+=`<div class="detail-card" id="detail-${t.id}">
+          <div class="detail-hdr">
+            <div class="team-logo" style="background:${t.p};width:40px;height:40px;font-size:.6rem">${t.id}</div>
+            <div>
+              <div class="detail-title">${t.name}</div>
+              <div style="font-size:.7rem;color:#4b6280">${t.city} · ${t.div}</div>
+            </div>
+          </div>
+          <div class="section-lbl" style="color:#22c55e">⚡ Young Guns (Under 23)</div>
+          ${yShow.length?yShow.map(p=>playerRow(p,'young')).join(''):'<div class="no-players">No notable young players listed</div>'}
+          <div class="section-lbl" style="color:#a855f7">🏅 Veterans (Age 30+)</div>
+          ${vShow.length?vShow.map(p=>playerRow(p,'vet')).join(''):'<div class="no-players">No notable veterans listed</div>'}
+        </div>`;
+      }
+      html+=`</div>`;
+    }
+    html+=`</div>`;
+  }
+  document.getElementById('teams-container').innerHTML=html||'<p style="color:#4b6280;padding:20px">No results found.</p>';
+}
+
+function matchesQ(t,q){
+  if(!q)return true;
+  if(t.name.toLowerCase().includes(q)||t.city.toLowerCase().includes(q)||t.id.toLowerCase().includes(q))return true;
+  if([...t.young,...t.vets].some(p=>p.n.toLowerCase().includes(q)))return true;
+  return false;
+}
+
+function playerRow(p,type){
+  const badge=type==='young'?'badge-young':'badge-vet';
+  return`<div class="player-row">
+    <div>
+      <span class="player-name">${p.n}</span>
+      <span class="player-pos">${p.pos}</span>
+      <span class="player-age ${badge}">Age ${p.age}</span>
+    </div>
+    <div class="player-stats">${p.g}G ${p.a}A <strong>${p.pts}pts</strong></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  SANDBOX — Physics Engine
+// ═══════════════════════════════════════════════════════
+const canvas=document.getElementById('sandbox-canvas');
+const ctx=canvas.getContext('2d');
+let W,H;
+let players=[];
+let blood=[];
+let gravOn=false;
+let dragIdx=-1;
+let dragOX=0,dragOY=0;
+let animId=null;
+let draggingPill=null;
+
+const RADIUS=32;
+const DAMP=0.82;
+const GRAV=0.25;
+
+function resizeCanvas(){
+  const rect=canvas.getBoundingClientRect();
+  W=canvas.width=rect.width||canvas.offsetWidth||800;
+  H=canvas.height=520;
+}
+
+function makePlayer(team,player,x,y){
+  const angle=Math.random()*Math.PI*2;
+  const spd=2+Math.random()*3;
+  return{
+    x:x||RADIUS+Math.random()*(W-RADIUS*2),
+    y:y||RADIUS+Math.random()*(H-RADIUS*2),
+    vx:Math.cos(angle)*spd,
+    vy:Math.sin(angle)*spd,
+    r:RADIUS,
+    color:team.p,
+    label:player.n.split(' ').pop().slice(0,5).toUpperCase(),
+    fullName:player.n,
+    team:team.id,
+    pos:player.pos,
+    age:player.age,
+  };
+}
+
+function spawnBlood(x,y,count=12){
+  for(let i=0;i<count;i++){
+    const angle=Math.random()*Math.PI*2;
+    const spd=1+Math.random()*5;
+    blood.push({
+      x,y,
+      vx:Math.cos(angle)*spd,
+      vy:Math.sin(angle)*spd,
+      r:1.5+Math.random()*3,
+      alpha:1,
+      decay:.018+Math.random()*.022,
+    });
+  }
+}
+
+function updatePhysics(){
+  // Update blood
+  blood=blood.filter(b=>{
+    b.x+=b.vx; b.y+=b.vy;
+    b.vy+=0.08; // gravity on blood
+    b.vx*=0.97; b.vy*=0.97;
+    b.alpha-=b.decay;
+    return b.alpha>0;
+  });
+
+  // Update players
+  for(let i=0;i<players.length;i++){
+    const p=players[i];
+    if(i===dragIdx)continue;
+    if(gravOn)p.vy+=GRAV;
+    p.x+=p.vx; p.y+=p.vy;
+
+    // Wall bounce
+    if(p.x-p.r<0){p.x=p.r;p.vx=Math.abs(p.vx)*DAMP;}
+    if(p.x+p.r>W){p.x=W-p.r;p.vx=-Math.abs(p.vx)*DAMP;}
+    if(p.y-p.r<0){p.y=p.r;p.vy=Math.abs(p.vy)*DAMP;}
+    if(p.y+p.r>H){p.y=H-p.r;p.vy=-Math.abs(p.vy)*DAMP;}
+  }
+
+  // Player-player collisions
+  for(let i=0;i<players.length;i++){
+    for(let j=i+1;j<players.length;j++){
+      const a=players[i],b=players[j];
+      const dx=b.x-a.x, dy=b.y-a.y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      const minD=a.r+b.r;
+      if(dist<minD&&dist>0.01){
+        const nx=dx/dist, ny=dy/dist;
+        const overlap=(minD-dist)/2;
+        // Separate
+        if(i!==dragIdx){a.x-=nx*overlap;a.y-=ny*overlap;}
+        if(j!==dragIdx){b.x+=nx*overlap;b.y+=ny*overlap;}
+        // Exchange velocity component along normal
+        const relVx=b.vx-a.vx, relVy=b.vy-a.vy;
+        const dot=relVx*nx+relVy*ny;
+        if(dot<0){
+          const imp=dot*0.9;
+          if(i!==dragIdx){a.vx+=imp*nx;a.vy+=imp*ny;}
+          if(j!==dragIdx){b.vx-=imp*nx;b.vy-=imp*ny;}
+          // Blood at collision point
+          const cx=(a.x+b.x)/2, cy=(a.y+b.y)/2;
+          spawnBlood(cx,cy,Math.floor(8+Math.abs(dot)*2));
+        }
+      }
+    }
+  }
+}
+
+function drawIce(){
+  // Ice rink look
+  ctx.fillStyle='#0a1f3d';
+  ctx.fillRect(0,0,W,H);
+  // Rink lines
+  ctx.strokeStyle='rgba(255,255,255,0.06)';
+  ctx.lineWidth=1.5;
+  // Center circle
+  ctx.beginPath();ctx.arc(W/2,H/2,70,0,Math.PI*2);ctx.stroke();
+  // Center line
+  ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();
+  // Blue lines
+  ctx.strokeStyle='rgba(30,120,255,0.12)';
+  ctx.beginPath();ctx.moveTo(W*.33,0);ctx.lineTo(W*.33,H);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W*.67,0);ctx.lineTo(W*.67,H);ctx.stroke();
+  // Face-off dots
+  [[W*.2,H*.3],[W*.2,H*.7],[W*.8,H*.3],[W*.8,H*.7]].forEach(([x,y])=>{
+    ctx.fillStyle='rgba(255,80,80,0.2)';
+    ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();
+  });
+}
+
+function drawBlood(){
+  for(const b of blood){
+    ctx.save();
+    ctx.globalAlpha=b.alpha;
+    ctx.fillStyle='#dc2626';
+    ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawPlayers(){
+  for(let i=0;i<players.length;i++){
+    const p=players[i];
+    ctx.save();
+    // Shadow
+    ctx.shadowColor='rgba(0,0,0,0.5)';
+    ctx.shadowBlur=10;
+    // Body circle
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.color;ctx.fill();
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.shadowBlur=0;
+    // Face — eyes
+    const eyeY=p.y-p.r*.2;
+    const eyeOff=p.r*.3;
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    ctx.beginPath();ctx.arc(p.x-eyeOff,eyeY,p.r*.13,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(p.x+eyeOff,eyeY,p.r*.13,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#000';
+    ctx.beginPath();ctx.arc(p.x-eyeOff+1,eyeY,p.r*.06,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(p.x+eyeOff+1,eyeY,p.r*.06,0,Math.PI*2);ctx.fill();
+    // Smile
+    ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.arc(p.x,p.y+p.r*.1,p.r*.28,0.2,Math.PI-.2);ctx.stroke();
+    // Label
+    ctx.fillStyle='#ffffff';
+    ctx.font=`bold ${p.r*.3}px Arial`;
+    ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.shadowColor='#000';ctx.shadowBlur=3;
+    ctx.fillText(p.label,p.x,p.y+p.r*.95);
+    // Drag indicator
+    if(i===dragIdx){
+      ctx.strokeStyle='#fbbf24';ctx.lineWidth=3;
+      ctx.setLineDash([4,3]);
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r+5,0,Math.PI*2);ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+}
+
+function gameLoop(){
+  updatePhysics();
+  drawIce();
+  drawBlood();
+  drawPlayers();
+  // HUD
+  ctx.fillStyle='rgba(255,255,255,0.3)';
+  ctx.font='12px Arial';ctx.textAlign='left';ctx.textBaseline='top';
+  ctx.fillText(`Players: ${players.length}  Blood particles: ${blood.length}  Gravity: ${gravOn?'ON':'OFF'}`,8,8);
+  animId=requestAnimationFrame(gameLoop);
+}
+
+function initSandbox(){
+  resizeCanvas();
+  buildSandboxPills();
+  if(!animId)gameLoop();
+}
+
+function buildSandboxPills(){
+  const row=document.getElementById('sand-pills');
+  row.innerHTML=TEAMS.map(t=>{
+    const allP=[...t.young,...t.vets];
+    return allP.map(p=>`<div class="pill" draggable="true"
+      style="border-color:${t.p};background:rgba(0,0,0,.5)"
+      data-team="${t.id}" data-name="${p.n}" data-pos="${p.pos}" data-age="${p.age}"
+      onmousedown="pillMouseDown(event,'${t.id}','${p.n.replace(/'/g,'\\\'')}')"
+      >${p.n.split(' ').pop()} <span style="opacity:.6">${t.id}</span></div>`).join('');
+  }).join('');
+
+  // Pill drag to canvas
+  canvas.addEventListener('dragover',e=>e.preventDefault());
+  canvas.addEventListener('drop',e=>{
+    e.preventDefault();
+    const tid=e.dataTransfer.getData('team');
+    const name=e.dataTransfer.getData('pname');
+    dropPillOnCanvas(tid,name,e);
+  });
+  document.querySelectorAll('.pill').forEach(pill=>{
+    pill.addEventListener('dragstart',e=>{
+      e.dataTransfer.setData('team',pill.dataset.team);
+      e.dataTransfer.setData('pname',pill.dataset.name);
+    });
+  });
+}
+
+function pillMouseDown(e,tid,pname){
+  draggingPill={tid,pname};
+}
+
+function dropPillOnCanvas(tid,pname,e){
+  const t=TEAMS.find(t=>t.id===tid);
+  if(!t)return;
+  const p=[...t.young,...t.vets].find(p=>p.n===pname);
+  if(!p)return;
+  const rect=canvas.getBoundingClientRect();
+  const x=(e.clientX-rect.left)*(W/rect.width);
+  const y=(e.clientY-rect.top)*(H/rect.height);
+  players.push(makePlayer(t,p,x,y));
+}
+
+// Mouse/touch drag on canvas
+canvas.addEventListener('mousedown',e=>{
+  const rect=canvas.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)*(W/rect.width);
+  const my=(e.clientY-rect.top)*(H/rect.height);
+  for(let i=players.length-1;i>=0;i--){
+    const p=players[i];
+    if(Math.hypot(mx-p.x,my-p.y)<p.r){
+      dragIdx=i;dragOX=mx-p.x;dragOY=my-p.y;
+      p.vx=0;p.vy=0;break;
+    }
+  }
+});
+canvas.addEventListener('mousemove',e=>{
+  if(dragIdx<0)return;
+  const rect=canvas.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)*(W/rect.width);
+  const my=(e.clientY-rect.top)*(H/rect.height);
+  players[dragIdx].x=mx-dragOX;
+  players[dragIdx].y=my-dragOY;
+});
+canvas.addEventListener('mouseup',e=>{
+  if(dragIdx>=0){
+    const rect=canvas.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(W/rect.width);
+    const my=(e.clientY-rect.top)*(H/rect.height);
+    const p=players[dragIdx];
+    p.vx=(mx-dragOX-p.x+mx-dragOX)*0; // will be set below
+    // Fling from last known velocity delta - just give random kick
+    p.vx=(Math.random()-.5)*6;
+    p.vy=(Math.random()-.5)*6;
+    dragIdx=-1;
+  }
+});
+
+// Touch support
+canvas.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  const t=e.touches[0];
+  const rect=canvas.getBoundingClientRect();
+  const mx=(t.clientX-rect.left)*(W/rect.width);
+  const my=(t.clientY-rect.top)*(H/rect.height);
+  for(let i=players.length-1;i>=0;i--){
+    const p=players[i];
+    if(Math.hypot(mx-p.x,my-p.y)<p.r){
+      dragIdx=i;dragOX=mx-p.x;dragOY=my-p.y;p.vx=0;p.vy=0;break;
+    }
+  }
+},{passive:false});
+canvas.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  if(dragIdx<0)return;
+  const t=e.touches[0];
+  const rect=canvas.getBoundingClientRect();
+  players[dragIdx].x=(t.clientX-rect.left)*(W/rect.width)-dragOX;
+  players[dragIdx].y=(t.clientY-rect.top)*(H/rect.height)-dragOY;
+},{passive:false});
+canvas.addEventListener('touchend',e=>{
+  if(dragIdx>=0){players[dragIdx].vx=(Math.random()-.5)*6;players[dragIdx].vy=(Math.random()-.5)*6;dragIdx=-1;}
+},{passive:false});
+
+// ── Controls ──
+function addRandom(){
+  const t=TEAMS[Math.floor(Math.random()*TEAMS.length)];
+  const pool=[...t.young,...t.vets];
+  if(!pool.length)return;
+  const p=pool[Math.floor(Math.random()*pool.length)];
+  players.push(makePlayer(t,p));
+}
+
+function fillIce(){
+  TEAMS.forEach(t=>{
+    const pool=[...t.young,...t.vets];
+    if(pool.length){
+      const p=pool[Math.floor(Math.random()*pool.length)];
+      players.push(makePlayer(t,p));
+    }
+  });
+}
+
+function clearSand(){players=[];blood=[];dragIdx=-1;}
+
+function toggleGrav(){gravOn=!gravOn;}
+
+function addChaos(){
+  for(let i=0;i<20;i++)addRandom();
+  players.forEach(p=>{
+    p.vx=(Math.random()-.5)*20;
+    p.vy=(Math.random()-.5)*20;
+  });
+  for(let i=0;i<200;i++){
+    blood.push({
+      x:Math.random()*W,y:Math.random()*H,
+      vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8-2,
+      r:2+Math.random()*4,alpha:1,decay:.012+Math.random()*.02,
+    });
+  }
+}
+
+// Resize handling
+window.addEventListener('resize',()=>{resizeCanvas();});
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+renderDashboard();
+renderTeams();
+</script>
+</body>
+</html>
